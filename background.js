@@ -4,6 +4,21 @@ chrome.runtime.onInstalled.addListener(() => {
   });
 });
 
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  console.log("Servie worker received:", message);
+  console.log("From tab:", sender.tab?.id);
+
+  if (message.action === "greet") {
+    sendResponse({
+      status: "success",
+      reply: "Hello from service worker",
+      tabId: sender.tab?.id,
+    });
+  }
+
+  return true;
+});
+
 const extensions = "https://developer.chrome.com/docs/extensions";
 const webstore = "https://developer.chrome.com/docs/webstore";
 
@@ -27,6 +42,14 @@ chrome.action.onClicked.addListener(async (tab) => {
         files: ["focus-mode.css"],
         target: { tabId: tab.id },
       });
+      setTimeout(() => {
+        chrome.tabs
+          .sendMessage(tab.id, {
+            action: "ping",
+            message: "Focus mode enabled",
+          })
+          .catch((err) => console.log("Message send failed:", err.message));
+      }, 100);
     } else if (nextState === "OFF") {
       // Remove the CSS file when the user turns the extension off
       await chrome.scripting.removeCSS({

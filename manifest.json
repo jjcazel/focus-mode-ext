@@ -20,6 +20,12 @@
       "128": "images/icon-128.png"
     }
   },
+  "content_scripts": [
+    {
+      "matches": ["https://developer.chrome.com/docs/*"],
+      "js": ["content.js"]
+    }
+  ],
   "permissions": ["activeTab", "scripting"],
   "commands": {
     "_execute_action": {
